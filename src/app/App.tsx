@@ -1,7 +1,14 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter } from 'react-router'
+import { queryClient } from '../lib/queryClient.ts'
+import { AppRoutes } from './AppRoutes.tsx'
+
 export function App() {
   return (
-    <main className="flex min-h-dvh items-center justify-center">
-      <h1 className="text-2xl font-semibold">Present</h1>
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </QueryClientProvider>
   )
 }
