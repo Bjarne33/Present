@@ -71,7 +71,7 @@ Each feature folder contains `api.ts` (Supabase calls), `hooks.ts` (TanStack Que
   - Payload shape: `{ title, body, url, tag }`. `notificationclick` focuses an existing window or opens `url`.
   - No notification action buttons or images that the feature depends on.
 - Realtime: sockets die when iOS backgrounds the app. On `visibilitychange` to visible, invalidate queries and re-establish channels. Never assume an event was received.
-- Do not depend on Background Sync, Periodic Sync, Vibration, Battery Status, or background geolocation. Use them only behind feature detection as enhancements.
+- Do not depend on Background Sync, Periodic Sync, Vibration, or background geolocation. Use them only behind feature detection as enhancements.
 - Platform checks live in `src/lib/platform.ts` and use feature detection, not user-agent sniffing (the install hint is the only exception).
 
 ## Location and media rules
@@ -109,7 +109,7 @@ There is no chat/messages table: messaging is limited to fridge notes plus comme
 - Tapping a home or landmark opens a full-screen scene route; complex interaction does not happen inside the marker.
 - Illustrations are referenced by `art_key` through the registry in `src/assets/art/index.ts` so placeholder SVGs can be swapped for real art without code changes.
 - Time-of-day lighting is computed client-side from each home's `timezone`.
-- Battery is shown only when the Battery Status API exists (Android); sleep/awake and mood are set manually.
+- Sleep/awake and mood are set manually. There is no battery indicator; do not add one.
 
 ## Coding conventions
 
