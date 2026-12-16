@@ -87,6 +87,7 @@ Each feature folder contains `api.ts` (Supabase calls), `hooks.ts` (TanStack Que
 ## Supabase rules
 
 - Schema changes only through SQL files in `supabase/migrations/`. Never rely on dashboard edits. Regenerate `src/types/database.ts` after every migration.
+- Apply migrations with `npx supabase db push --remote` (the CLI targets a local database without `--remote`; ask the user before adding `--yes`). Then regenerate types with `npx supabase gen types typescript --remote --schema public > src/types/database.ts`.
 - Every table enables RLS in the migration that creates it. Default policy: both authenticated users can read; only the author can insert, update, or delete their own rows.
 - The client uses only the anon/publishable key. Service-role and VAPID private keys exist only as Edge Function secrets. Only `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_VAPID_PUBLIC_KEY` are exposed to the client. Never commit `.env*` files.
 - Storage buckets are private with size and MIME limits; files are read through signed URLs.
@@ -123,7 +124,7 @@ There is no chat/messages table: messaging is limited to fridge notes plus comme
 
 ## Milestones
 
-Current milestone: **M0** (update this line when a milestone is completed).
+Current milestone: **M1** (update this line when a milestone is completed).
 
 - **M0 Foundations:** scaffold, tooling, Supabase project and migrations, auto-deploy from `main`.
 - **M1 PWA shell + Auth + Map:** manifest, service worker, iOS install onboarding, login, baseline RLS, styled map with two home markers, first check of the deployed app on the iPhone (deferred from M0).
