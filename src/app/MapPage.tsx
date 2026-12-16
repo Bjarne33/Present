@@ -1,10 +1,11 @@
 import { useSignOut } from '../features/auth/hooks.ts'
 import { HomeMarker } from '../features/homes/HomeMarker.tsx'
-import { useHomes } from '../features/homes/hooks.ts'
+import { useHomes, useStatuses } from '../features/homes/hooks.ts'
 import { MapView } from '../features/map/MapView.tsx'
 
 export function MapPage() {
   const homes = useHomes()
+  const statuses = useStatuses()
   const signOut = useSignOut()
 
   if (homes.isPending) return null
@@ -13,7 +14,14 @@ export function MapPage() {
     id: home.id,
     lat: home.lat,
     lng: home.lng,
-    content: <HomeMarker home={home} />,
+    content: (
+      <HomeMarker
+        home={home}
+        status={statuses.data?.find(
+          (status) => status.user_id === home.owner_id,
+        )}
+      />
+    ),
   }))
 
   return (

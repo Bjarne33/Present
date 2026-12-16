@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { useSessionSync } from '../features/auth/hooks.ts'
 import { LoginPage } from '../features/auth/LoginPage.tsx'
 import { RequireSession } from '../features/auth/RequireSession.tsx'
+import { HomeScenePage } from './HomeScenePage.tsx'
 
 // Loaded on demand so the login screen does not download MapLibre.
 const MapPage = lazy(() =>
@@ -24,6 +25,7 @@ export function AppRoutes() {
             </Suspense>
           }
         />
+        <Route path="homes/:homeId" element={<HomeScenePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

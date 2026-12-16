@@ -81,6 +81,39 @@ export type Database = {
         }
         Relationships: []
       }
+      statuses: {
+        Row: {
+          mood_emoji: string | null
+          mood_text: string | null
+          state: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          mood_emoji?: string | null
+          mood_text?: string | null
+          state?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          mood_emoji?: string | null
+          mood_text?: string | null
+          state?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "statuses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
