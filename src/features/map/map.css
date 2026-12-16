@@ -1,0 +1,4 @@
+.maplibregl-ctrl-bottom-left,
+.maplibregl-ctrl-bottom-right {
+  bottom: env(safe-area-inset-bottom);
+}
