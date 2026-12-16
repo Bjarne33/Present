@@ -1,2 +1,4 @@
 .github
 supabase/config.jsonc
+supabase/.temp
+src/types/database.ts

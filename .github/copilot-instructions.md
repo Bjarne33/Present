@@ -126,7 +126,7 @@ There is no chat/messages table: messaging is limited to fridge notes plus comme
 Current milestone: **M0** (update this line when a milestone is completed).
 
 - **M0 Foundations:** scaffold, tooling, Supabase project and migrations, auto-deploy from `main`.
-- **M1 PWA shell + Auth + Map:** manifest, service worker, iOS install onboarding, login, baseline RLS, styled map with two home markers.
+- **M1 PWA shell + Auth + Map:** manifest, service worker, iOS install onboarding, login, baseline RLS, styled map with two home markers, first check of the deployed app on the iPhone (deferred from M0).
 - **M2 Home Bases + Pings + Push:** home scenes, statuses, lighting, fridge notes, pings, realtime resume handling, end-to-end push.
 - **M3 Scrapbook pins:** text and photo, then voice, then video; clustering; comments and reactions.
 - **M4 Landmarks + Chess Arena:** landmark framework, asynchronous chess, "your move" push.
