@@ -17,34 +17,52 @@ export type Database = {
       fridge_notes: {
         Row: {
           author_id: string
-          body: string
+          body: string | null
           color: string
           created_at: string
           edited_at: string | null
+          height: number | null
           home_id: string
           id: string
+          kind: string
+          mime_type: string | null
+          size_bytes: number | null
+          storage_path: string | null
           taken_down_at: string | null
+          width: number | null
         }
         ComputedFields: never
         Insert: {
           author_id?: string
-          body: string
+          body?: string | null
           color?: string
           created_at?: string
           edited_at?: string | null
+          height?: number | null
           home_id: string
           id?: string
+          kind?: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          storage_path?: string | null
           taken_down_at?: string | null
+          width?: number | null
         }
         Update: {
           author_id?: string
-          body?: string
+          body?: string | null
           color?: string
           created_at?: string
           edited_at?: string | null
+          height?: number | null
           home_id?: string
           id?: string
+          kind?: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          storage_path?: string | null
           taken_down_at?: string | null
+          width?: number | null
         }
         Relationships: [
           {

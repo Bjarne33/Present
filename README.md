@@ -53,3 +53,4 @@ First checks of the installed app on the iPhone (iOS 27.2). Installing to the ho
 - [ ] A mood change and a fridge note made on one phone show up on the other after reopening the app, in both directions.
 - [ ] In airplane mode, the app starts and shows error messages instead of a blank screen.
 - [ ] After a new deploy, the app reloads itself onto the new version within a few seconds of opening.
+- [ ] Push notifications (confirmed on Android): in the installed app, "🔔 Turn on notifications" asks for permission and then disappears. With the app fully closed, a note written on the Android phone shows "New note from …" on the iPhone, and tapping it opens that home. A note written on the iPhone does the same on the Android phone.

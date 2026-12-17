@@ -12,7 +12,8 @@ type NoteRecord = {
   id: string
   home_id: string
   author_id: string
-  body: string
+  kind: string
+  body: string | null
 }
 
 type Subscription = {
@@ -42,8 +43,11 @@ function getAppServer(): Promise<ApplicationServer> {
 function isNoteRecord(value: unknown): value is NoteRecord {
   if (typeof value !== 'object' || value === null) return false
   const record = value as Record<string, unknown>
-  return ['id', 'home_id', 'author_id', 'body'].every(
-    (key) => typeof record[key] === 'string',
+  return (
+    ['id', 'home_id', 'author_id', 'kind'].every(
+      (key) => typeof record[key] === 'string',
+    ) &&
+    (typeof record.body === 'string' || record.body === null)
   )
 }
 
@@ -84,9 +88,13 @@ export default {
       )
     }
 
+    const name = author?.display_name ?? 'your partner'
+    const isPhoto = record.kind === 'photo'
     const payload: Payload = {
-      title: `New note from ${author?.display_name ?? 'your partner'}`,
-      body: truncate(record.body, 140),
+      title: isPhoto ? `New photo from ${name}` : `New note from ${name}`,
+      body: isPhoto
+        ? 'A photo was pinned to the board 📷'
+        : truncate(record.body ?? '', 140),
       url: `/homes/${record.home_id}`,
       tag: `note-${record.id}`,
     }

@@ -79,7 +79,8 @@ Each feature folder contains `api.ts` (Supabase calls), `hooks.ts` (TanStack Que
 - Location is read only with one-shot `getCurrentPosition` in response to a tap when dropping a pin. No `watchPosition`, no live tracking. Always allow dragging the pin to correct it, and handle permission denial with manual placement.
 - Do not rely on EXIF GPS data.
 - Voice notes: `MediaRecorder` started from a tap. Pick the format with `MediaRecorder.isTypeSupported`, trying `audio/mp4` first, then `audio/webm;codecs=opus`. Maximum 3 minutes.
-- Photos and video: native capture via `<input type="file" accept="..." capture>`. No in-app video recording.
+- Photos and video: native file input (`<input type="file" accept="...">`); omit `capture` so the phone offers both camera and library. No in-app video recording.
+- Photos are resized with `resizePhoto()` in `src/lib/media.ts` and stored in the private `fridge-photos` bucket under `<user_id>/<uuid>.jpg`; display them through signed URLs. Taking a photo note down deletes its file.
 - Photos are resized client-side (long edge max 2048px, JPEG) before upload. Video is rejected above 30 seconds or 50 MB.
 - Always store `mime_type`, `size_bytes`, and duration/dimensions in `pin_media`, and play back using the stored type.
 - Uploads retry in the foreground; show clear pending/failed state.
@@ -124,11 +125,11 @@ There is no chat/messages table: messaging is limited to fridge notes plus comme
 
 ## Milestones
 
-Current milestone: **M2** (update this line when a milestone is completed).
+Current milestone: **M3** (update this line when a milestone is completed).
 
 - **M0 Foundations:** scaffold, tooling, Supabase project and migrations, auto-deploy from `main`.
 - **M1 PWA shell + Auth + Map:** manifest, service worker, iOS install onboarding, login, baseline RLS, styled map with two home markers.
-- **M2 Home Bases + Pings + Push:** first check of the deployed app on the iPhone (install, login, map, safe areas; deferred from M1), home scenes, statuses, lighting, fridge notes, pings, realtime resume handling, end-to-end push.
-- **M3 Scrapbook pins:** text and photo, then voice, then video; clustering; comments and reactions.
+- **M2 Home Bases + Push:** home scenes, statuses, lighting, fridge notes (pinboard), end-to-end push.
+- **M3 Scrapbook pins:** photos on the pinboard (done); deferred from M2: iPhone checks (open tests in `README.md`, including push), pings, realtime resume handling; then text and photo pins, then voice, then video; clustering; comments and reactions.
 - **M4 Landmarks + Chess Arena:** landmark framework, asynchronous chess, "your move" push.
 - **M5 Time Capsule + Diner + hardening:** RLS-locked capsules, Date Night Diner, backups, storage meter, real artwork.

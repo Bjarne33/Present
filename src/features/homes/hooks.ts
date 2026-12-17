@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { PhotoReadError, resizePhoto } from '../../lib/media.ts'
 import {
   createFridgeNote,
   editFridgeNote,
@@ -6,6 +7,9 @@ import {
   listHomes,
   listProfiles,
   listStatuses,
+  photoUrlLifetimeSeconds,
+  photoUrls,
+  pinPhoto,
   saveStatus,
   takeDownFridgeNote,
   type NoteColor,
@@ -84,5 +88,37 @@ export function useTakeDownFridgeNote() {
     mutationFn: takeDownFridgeNote,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: fridgeNotesKeys.all }),
+  })
+}
+
+export function usePinPhoto() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      homeId,
+      userId,
+      file,
+    }: {
+      homeId: string
+      userId: string
+      file: File
+    }) => pinPhoto({ homeId, userId, photo: await resizePhoto(file) }),
+    // Network hiccups are retried; a photo that can't be read won't get better.
+    retry: (failureCount, error) =>
+      !(error instanceof PhotoReadError) && failureCount < 2,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: fridgeNotesKeys.all }),
+  })
+}
+
+export function usePhotoUrls(paths: string[]) {
+  const sorted = [...paths].sort()
+  return useQuery({
+    queryKey: ['fridge_photo_urls', ...sorted],
+    queryFn: () => photoUrls(sorted),
+    enabled: sorted.length > 0,
+    // Refetch well before the signed links expire.
+    staleTime: (photoUrlLifetimeSeconds - 10 * 60) * 1000,
+    gcTime: (photoUrlLifetimeSeconds - 5 * 60) * 1000,
   })
 }

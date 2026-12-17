@@ -1,9 +1,17 @@
-import { useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type SubmitEvent,
+} from 'react'
+import { PhotoReadError } from '../../lib/media.ts'
 import type { FridgeNote, NoteColor } from './api.ts'
 import { noteColors, paperClass, toNoteColor } from './fridgeNotes.ts'
 import {
   useCreateFridgeNote,
   useEditFridgeNote,
+  usePinPhoto,
   useTakeDownFridgeNote,
 } from './hooks.ts'
 
@@ -175,7 +183,7 @@ export function EditNote({
   const edit = useEditFridgeNote()
   return (
     <NoteForm
-      initialBody={note.body}
+      initialBody={note.body ?? ''}
       initialColor={toNoteColor(note.color)}
       pending={edit.isPending}
       failed={edit.isError}
@@ -191,14 +199,80 @@ export function EditNote({
   )
 }
 
+export function NewPhoto({
+  homeId,
+  userId,
+  file,
+  onDone,
+}: {
+  homeId: string
+  userId: string
+  file: File
+  onDone: () => void
+}) {
+  const pin = usePinPhoto()
+  const previewRef = useRef<HTMLImageElement>(null)
+
+  useEffect(() => {
+    const url = URL.createObjectURL(file)
+    if (previewRef.current) previewRef.current.src = url
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+
+  return (
+    <>
+      <img
+        ref={previewRef}
+        alt="Photo to pin"
+        className="max-h-[50dvh] w-full rounded-lg bg-neutral-100 object-contain"
+      />
+
+      {pin.isError && (
+        <p role="alert" className="text-red-700">
+          {pin.error instanceof PhotoReadError
+            ? 'This photo can’t be read. Try a different one.'
+            : 'Could not upload the photo. Check your connection and try again.'}
+        </p>
+      )}
+
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={onDone}
+          disabled={pin.isPending}
+          className="min-h-11 flex-1 rounded-lg border border-neutral-300 px-4 text-base disabled:opacity-50"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          disabled={pin.isPending || pin.error instanceof PhotoReadError}
+          onClick={() =>
+            pin.mutate({ homeId, userId, file }, { onSuccess: onDone })
+          }
+          className="min-h-11 flex-1 rounded-lg bg-neutral-900 px-4 text-base font-medium text-white disabled:opacity-50"
+        >
+          {pin.isPending
+            ? 'Uploading…'
+            : pin.isError && !(pin.error instanceof PhotoReadError)
+              ? 'Try again'
+              : 'Pin it'}
+        </button>
+      </div>
+    </>
+  )
+}
+
 export function ViewNote({
   note,
+  photoUrl,
   authorName,
   isAuthor,
   onEdit,
   onClose,
 }: {
   note: FridgeNote
+  photoUrl: string | undefined
   authorName: string
   isAuthor: boolean
   onEdit: () => void
@@ -206,14 +280,29 @@ export function ViewNote({
 }) {
   const takeDown = useTakeDownFridgeNote()
   const [confirming, setConfirming] = useState(false)
+  const isPhoto = note.kind === 'photo'
 
   return (
     <>
-      <p
-        className={`rounded-lg p-4 text-lg wrap-break-word whitespace-pre-wrap ${paperClass(note.color)}`}
-      >
-        {note.body}
-      </p>
+      {isPhoto ? (
+        photoUrl ? (
+          <img
+            src={photoUrl}
+            alt={`Photo from ${authorName}`}
+            className="max-h-[60dvh] w-full rounded-lg bg-neutral-100 object-contain"
+          />
+        ) : (
+          <p className="rounded-lg bg-neutral-100 p-4 text-neutral-600">
+            The photo can’t be shown right now.
+          </p>
+        )
+      ) : (
+        <p
+          className={`rounded-lg p-4 text-lg wrap-break-word whitespace-pre-wrap ${paperClass(note.color)}`}
+        >
+          {note.body}
+        </p>
+      )}
       <p className="text-sm text-neutral-600">
         From {authorName} · {dateFormat.format(new Date(note.created_at))}
         {note.edited_at && ' · edited'}
@@ -221,14 +310,17 @@ export function ViewNote({
 
       {takeDown.isError && (
         <p role="alert" className="text-red-700">
-          Could not take the note down. Check your connection and try again.
+          Could not take the {isPhoto ? 'photo' : 'note'} down. Check your
+          connection and try again.
         </p>
       )}
 
       {confirming ? (
         <div className="flex flex-col gap-2">
           <p>
-            Take this note down? It disappears from the fridge for both of you.
+            {isPhoto
+              ? 'Take this photo down? It is deleted for both of you.'
+              : 'Take this note down? It disappears from the fridge for both of you.'}
           </p>
           <div className="flex gap-2">
             <button
@@ -241,7 +333,7 @@ export function ViewNote({
             <button
               type="button"
               disabled={takeDown.isPending}
-              onClick={() => takeDown.mutate(note.id, { onSuccess: onClose })}
+              onClick={() => takeDown.mutate(note, { onSuccess: onClose })}
               className="min-h-11 flex-1 rounded-lg bg-red-700 px-4 text-base font-medium text-white disabled:opacity-50"
             >
               {takeDown.isPending ? 'Taking down…' : 'Take down'}
@@ -257,7 +349,7 @@ export function ViewNote({
           >
             Close
           </button>
-          {isAuthor && (
+          {isAuthor && !isPhoto && (
             <button
               type="button"
               onClick={onEdit}
