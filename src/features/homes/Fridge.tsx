@@ -42,36 +42,36 @@ export function Fridge({
 
   return (
     <section
-      aria-labelledby="fridge-heading"
-      className="flex w-full max-w-sm flex-col gap-3 rounded-3xl border-4 border-neutral-300 bg-neutral-100 p-4 text-neutral-900 shadow"
+      aria-label="Pinboard"
+      className="flex w-full max-w-sm flex-col gap-3 rounded-xl border-8 border-amber-900 bg-[#c8955c] bg-[radial-gradient(#6b3f1a33_1px,transparent_1.5px)] bg-size-[7px_7px] p-4 text-neutral-900 shadow-lg inset-shadow-sm inset-shadow-black/40"
     >
-      <div className="flex items-center justify-between">
-        <h2 id="fridge-heading" className="text-lg font-semibold">
-          Fridge
-        </h2>
-        <button
-          type="button"
-          onClick={() => setSheet({ mode: 'new' })}
-          className="min-h-11 rounded-lg bg-neutral-900 px-4 text-base font-medium text-white"
-        >
-          + Note
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => setSheet({ mode: 'new' })}
+        className="min-h-11 self-end rounded-lg bg-neutral-900 px-4 text-base font-medium text-white shadow"
+      >
+        + Note
+      </button>
 
       {notes === undefined ? (
-        <p role="alert" className="text-red-700">
+        <p
+          role="alert"
+          className="self-start rounded-lg bg-white px-3 py-2 text-red-700 shadow"
+        >
           Could not load the notes.
         </p>
       ) : notes.length === 0 ? (
-        <p className="text-neutral-600">No notes yet.</p>
+        <p className="self-start rounded-lg bg-white/80 px-3 py-2 text-neutral-700 shadow">
+          No notes yet.
+        </p>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 p-1">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-5 p-1 pt-2">
           {notes.map((note) => (
-            <li key={note.id}>
+            <li key={note.id} className="relative">
               <button
                 type="button"
                 onClick={() => setSheet({ mode: 'view', noteId: note.id })}
-                className={`flex aspect-square w-full flex-col justify-between overflow-hidden p-3 text-left shadow-md ${paperClass(note.color)} ${tiltClass(note.id)}`}
+                className={`flex aspect-square w-full flex-col justify-between overflow-hidden p-3 pt-4 text-left shadow-md ${paperClass(note.color)} ${tiltClass(note.id)}`}
               >
                 <span className="line-clamp-4 text-sm wrap-break-word whitespace-pre-wrap">
                   {note.body}
@@ -80,6 +80,10 @@ export function Fridge({
                   {nameOf(note.author_id)}
                 </span>
               </button>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-1.5 left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-red-600 bg-[radial-gradient(circle_at_35%_35%,#ffffffb3_0_2px,transparent_3px)] shadow-[1px_2px_2px_#00000066]"
+              />
             </li>
           ))}
         </ul>
