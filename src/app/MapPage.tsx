@@ -7,6 +7,8 @@ import {
   useStatuses,
 } from '../features/homes/hooks.ts'
 import { MapView } from '../features/map/MapView.tsx'
+import { useDisablePush } from '../features/push/hooks.ts'
+import { PushPrompt } from '../features/push/PushPrompt.tsx'
 
 export function MapPage() {
   const { data: session } = useSession()
@@ -14,6 +16,14 @@ export function MapPage() {
   const statuses = useStatuses()
   const notes = useFridgeNotes()
   const signOut = useSignOut()
+  const disablePush = useDisablePush()
+
+  function handleSignOut() {
+    // Unregister first so this device stops getting the signed-out user's notifications.
+    disablePush.mutate(undefined, {
+      onSettled: () => signOut.mutate(),
+    })
+  }
 
   if (homes.isPending) return null
 
@@ -51,14 +61,17 @@ export function MapPage() {
           Could not load the homes.
         </p>
       )}
-      <button
-        type="button"
-        onClick={() => signOut.mutate()}
-        disabled={signOut.isPending}
-        className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] min-h-11 rounded-lg bg-white px-4 text-base shadow disabled:opacity-50"
-      >
-        Sign out
-      </button>
+      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] flex flex-col items-end gap-2">
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={disablePush.isPending || signOut.isPending}
+          className="min-h-11 rounded-lg bg-white px-4 text-base shadow disabled:opacity-50"
+        >
+          Sign out
+        </button>
+        <PushPrompt />
+      </div>
     </main>
   )
 }

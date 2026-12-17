@@ -4,6 +4,7 @@ import { useSessionSync } from '../features/auth/hooks.ts'
 import { LoginPage } from '../features/auth/LoginPage.tsx'
 import { RequireSession } from '../features/auth/RequireSession.tsx'
 import { HomeScenePage } from './HomeScenePage.tsx'
+import { SignedInLayout } from './SignedInLayout.tsx'
 
 // Loaded on demand so the login screen does not download MapLibre.
 const MapPage = lazy(() =>
@@ -17,15 +18,17 @@ export function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireSession />}>
-        <Route
-          index
-          element={
-            <Suspense fallback={null}>
-              <MapPage />
-            </Suspense>
-          }
-        />
-        <Route path="homes/:homeId" element={<HomeScenePage />} />
+        <Route element={<SignedInLayout />}>
+          <Route
+            index
+            element={
+              <Suspense fallback={null}>
+                <MapPage />
+              </Suspense>
+            }
+          />
+          <Route path="homes/:homeId" element={<HomeScenePage />} />
+        </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -93,7 +93,7 @@ Each feature folder contains `api.ts` (Supabase calls), `hooks.ts` (TanStack Que
 - Storage buckets are private with size and MIME limits; files are read through signed URLs.
 - Timestamps are `timestamptz` in UTC. Coordinates are plain `lat`/`lng` double precision columns.
 - Realtime: Postgres Changes for persisted data, Presence only for "online now". Anything that must trigger a push is a table row, never Broadcast-only.
-- Push flow: insert into a table → Database Webhook → `send-push` Edge Function → notify the other user's subscriptions; delete subscriptions that return 404 or 410.
+- Push flow: insert into a table → trigger `private.request_push()` (`pg_net`, URL and the `push` secret key from Vault) → `send-push` Edge Function (`auth: 'secret:push'`, `verify_jwt` off) → notify the other user's subscriptions; delete subscriptions that return 404 or 410. New push sources are added as cases in `send-push` plus a trigger on their table.
 - Chess moves are written only through a Postgres function that checks turn and ply. The client validates legality with `chess.js` first.
 - Time capsule content is locked by RLS (`unlock_at <= now()` for the non-author) on both `capsule_items` and its storage paths, never by UI alone.
 

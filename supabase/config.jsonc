@@ -465,6 +465,13 @@
     // },
   },
 
+  // send-push is called by the database with the "push" secret key, not a user JWT.
+  "functions": {
+    "send-push": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,
