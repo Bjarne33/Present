@@ -1,11 +1,18 @@
-import { useSignOut } from '../features/auth/hooks.ts'
+import { useSession, useSignOut } from '../features/auth/hooks.ts'
+import { countNewNotes, readSeen } from '../features/homes/fridgeNotes.ts'
 import { HomeMarker } from '../features/homes/HomeMarker.tsx'
-import { useHomes, useStatuses } from '../features/homes/hooks.ts'
+import {
+  useFridgeNotes,
+  useHomes,
+  useStatuses,
+} from '../features/homes/hooks.ts'
 import { MapView } from '../features/map/MapView.tsx'
 
 export function MapPage() {
+  const { data: session } = useSession()
   const homes = useHomes()
   const statuses = useStatuses()
+  const notes = useFridgeNotes()
   const signOut = useSignOut()
 
   if (homes.isPending) return null
@@ -20,6 +27,15 @@ export function MapPage() {
         status={statuses.data?.find(
           (status) => status.user_id === home.owner_id,
         )}
+        newNotes={
+          session
+            ? countNewNotes(
+                (notes.data ?? []).filter((note) => note.home_id === home.id),
+                session.user.id,
+                readSeen(home.id),
+              )
+            : 0
+        }
       />
     ),
   }))

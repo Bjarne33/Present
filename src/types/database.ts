@@ -14,6 +14,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      fridge_notes: {
+        Row: {
+          author_id: string
+          body: string
+          color: string
+          created_at: string
+          edited_at: string | null
+          home_id: string
+          id: string
+          taken_down_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          body: string
+          color?: string
+          created_at?: string
+          edited_at?: string | null
+          home_id: string
+          id?: string
+          taken_down_at?: string | null
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          color?: string
+          created_at?: string
+          edited_at?: string | null
+          home_id?: string
+          id?: string
+          taken_down_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fridge_notes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fridge_notes_home_id_fkey"
+            columns: ["home_id"]
+            isOneToOne: false
+            referencedRelation: "homes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       homes: {
         Row: {
           art_key: string

@@ -7,7 +7,8 @@ import {
   type DayPhase,
 } from '../../lib/time.ts'
 import { useNow } from '../../lib/useNow.ts'
-import type { Home, Status } from './api.ts'
+import type { FridgeNote, Home, Profile, Status } from './api.ts'
+import { Fridge } from './Fridge.tsx'
 import { StatusEditor } from './StatusEditor.tsx'
 
 const lighting: Record<
@@ -39,16 +40,21 @@ const lighting: Record<
 export function HomeScene({
   home,
   status,
-  isOwner,
+  userId,
+  notes,
+  profiles,
 }: {
   home: Home
   status: Status | undefined
-  isOwner: boolean
+  userId: string
+  notes: FridgeNote[] | undefined
+  profiles: Profile[]
 }) {
   const now = useNow(30_000)
   const minutes = localMinutes(home.timezone, now)
   const light = lighting[minutes === null ? 'day' : dayPhase(minutes)]
   const asleep = status?.state === 'asleep'
+  const isOwner = userId === home.owner_id
 
   return (
     <main
@@ -81,6 +87,13 @@ export function HomeScene({
           {status.mood_emoji} {status.mood_text}
         </p>
       )}
+
+      <Fridge
+        homeId={home.id}
+        notes={notes}
+        profiles={profiles}
+        userId={userId}
+      />
 
       {isOwner && <StatusEditor userId={home.owner_id} status={status} />}
     </main>
